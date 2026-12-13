@@ -27,6 +27,7 @@ RESTART_CMD = os.environ.get("COMFY_RESTART_CMD", "pkill -f 'main.py --listen'")
 ACCESS_KEY = os.environ.get("MEMBER_KEY", "")
 BRAND = os.environ.get("BRAND_NAME", "Koncept")
 AUTO_RESTART = os.environ.get("AUTO_RESTART", "1") != "0"
+WORKERS = max(1, int(os.environ.get("DOWNLOAD_WORKERS", "3")))   # descargas simultáneas
 # Catálogo remoto: link (https) a tu packages.json. Si está vacío se usa el archivo local.
 CATALOG_URL = os.environ.get("CATALOG_URL", "").strip()
 CATALOG_TTL = int(os.environ.get("CATALOG_TTL", "60"))          # segundos entre consultas
@@ -219,7 +220,15 @@ def download_file(url, dest: Path, item, sha256=None, expected_size=None):
 
 
 # ---------------------------------------------------------------- custom nodes
+NODE_LOCK = threading.Lock()
+
+
 def install_node(repo_url: str, item):
+    with NODE_LOCK:
+        return _install_node(repo_url, item)
+
+
+def _install_node(repo_url: str, item):
     u = urlparse(repo_url.strip())
     if u.scheme != "https" or (u.hostname or "").lower() not in ("github.com", "www.github.com"):
         raise ValueError("Solo se aceptan links https://github.com/usuario/repo")
@@ -282,7 +291,9 @@ def worker():
                     i.update(status="error", detail=str(e))
         failed = [i for i in job["items"] if i["status"] == "error"]
         job["status"] = "con errores" if failed or job.get("error") else "completo"
-        if job.get("needs_restart") and AUTO_RESTART and QUEUE.empty():
+        with LOCK:
+            busy = any(j is not job and j["status"] in ("en cola", "en curso") for j in JOBS.values())
+        if job.get("needs_restart") and AUTO_RESTART and QUEUE.empty() and not busy:
             subprocess.run(RESTART_CMD, shell=True)
             job["restarted"] = True
             job["needs_restart"] = False
@@ -510,7 +521,7 @@ def jobs():
             j = JOBS[jid]
             out.append({k: j[k] for k in ("id", "title", "status", "items", "needs_restart")}
                        | {"error": j.get("error", ""), "restarted": j.get("restarted", False),
-                          "custom": j.get("custom", False)})
+                          "custom": j.get("custom", False), "pkg_id": (j.get("pkg") or {}).get("id", "")})
     return jsonify(out)
 
 
@@ -536,5 +547,6 @@ def disk():
 
 
 if __name__ == "__main__":
-    threading.Thread(target=worker, daemon=True).start()
+    for _ in range(WORKERS):
+        threading.Thread(target=worker, daemon=True).start()
     app.run(host="0.0.0.0", port=PORT, threaded=True)

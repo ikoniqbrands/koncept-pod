@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koncept · Launcher</title>
+<style>
+  /* ---- Personaliza aquí tu marca: colores y fuente ---- */
+  :root{
+    --bg:#0b0c10; --panel:#12141a; --card:#171a22; --line:#262a35;
+    --txt:#eceef3; --mut:#8d93a3;
+    --accent:#16D866; --accent-ink:#03180a;
+    --ok:#16D866; --err:#ff6b7a; --warn:#ffb454;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:250px 1fr}
+  /* ---------- Menú lateral ---------- */
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  .brand{padding:4px 12px 22px;display:grid;gap:8px}
+  .brand img{width:150px;height:auto;display:block}
+  .brand small{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  nav button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mut);cursor:pointer;font-weight:500}
+  nav button:hover{background:#1a1d26;color:var(--txt)}
+  nav button.on{background:#1f232e;color:var(--txt);box-shadow:inset 3px 0 0 var(--accent)}
+  .count{font-size:11px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 8px;display:none}
+  .count.show{display:inline-block}
+  .side-foot{margin-top:auto;display:grid;gap:10px}
+  .disk{font-size:12px;color:var(--mut);padding:0 6px}
+  .disk .bar{margin-top:6px}
+  /* ---------- Contenido ---------- */
+  main{padding:44px 48px 90px;max-width:1180px;width:100%}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:-.3px}
+  .sub{color:var(--mut);margin:0 0 28px}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+  .dl-row.nd-row{grid-template-columns:1fr auto}
+  .dl-row{display:grid;grid-template-columns:1fr 250px auto;gap:10px;align-items:start}
+  .dl-row textarea{min-height:46px;height:46px;max-height:140px;resize:none;overflow:hidden;line-height:1.35;font-size:13px}
+  .dl-row select,.dl-row .btn{height:46px}
+  @media(max-width:900px){.dl-row{grid-template-columns:1fr}}
+  a.btn.disabled{pointer-events:none;opacity:.35;filter:grayscale(.6);cursor:not-allowed}
+  .job .bar i,.sess-it .bar i{background:linear-gradient(90deg,#16D866 0%,#7C5CFF 100%)}
+  .sess-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .sess-it{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;background:#12141b}
+  .sess-it .r1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .sess-it .nm{font-weight:600;word-break:break-all}
+  .sess-it .sub2{font-size:12px;color:var(--mut);margin:2px 0 8px}
+  .sess-it .r3{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px;gap:10px}
+  .grid.wf{grid-template-columns:1fr 1fr;gap:22px}
+  .grid.wf .pk{padding:26px 28px;gap:10px}
+  .grid.wf .pk h3{font-size:24px}
+  .grid.wf .pk p{font-size:14.5px;min-height:96px}
+  .grid.wf .pk:nth-child(odd):last-child{grid-column:1/-1}
+  .grid.wf .pk:nth-child(odd):last-child p{min-height:64px;max-width:760px}
+  @media(max-width:900px){.grid.wf{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .pk{display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+  .pk:hover{border-color:#3a4050;transform:translateY(-2px)}
+  .pk-top{display:flex;justify-content:space-between;align-items:center}
+  .pk h3{margin:6px 0 0;font-size:18px}
+  .pk p{margin:0;color:var(--mut);font-size:13px;flex:1;min-height:58px}
+  .pk-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+  .pill{font-size:11px;font-weight:700;letter-spacing:.4px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);color:var(--mut)}
+  .pill.accent{color:var(--accent);border-color:rgba(22,216,102,.5)}
+  .meta{font-size:12px;color:var(--mut)}
+  button.btn,a.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+  button.btn:hover,a.btn:hover{filter:brightness(1.08)}
+  button.btn.ghost,a.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  input,textarea,select{background:#0c0e13;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;width:100%}
+  textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  input:focus,textarea:focus{outline:2px solid rgba(22,216,102,.4);border-color:var(--accent)}
+  label.l{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--mut);margin:18px 0 8px}
+  label.l:first-child{margin-top:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-weight:600;font-size:13px}
+  .chip:hover{color:var(--txt);border-color:#3a4050}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .dest{font-size:13px;color:var(--mut);margin-top:10px}
+  .dest code{color:var(--accent);background:#1b1d25;padding:2px 7px;border-radius:6px}
+  .form-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:900px){body{grid-template-columns:1fr}aside{position:static;height:auto}main{padding:24px 18px}.two{grid-template-columns:1fr}}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12px;background:#1b1e27;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--mut)}
+  /* ---------- Descargas ---------- */
+  .job{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .job-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+  .job-t{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+  .job-t b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-right:7px}
+  .job-t.completo b{background:var(--ok)} .job-t.con-errores b{background:var(--err)}
+  .job h3{margin:4px 0 0;font-size:20px}
+  .pct{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1}
+  .bar{height:7px;background:#232733;border-radius:7px;overflow:hidden;margin:14px 0 10px}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:7px;transition:width .5s}
+  .job.completo .bar i{background:var(--ok)} .job.con-errores .bar i{background:var(--err)}
+  .job-s{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;gap:10px;flex-wrap:wrap}
+  .job-act{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+  details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  summary{cursor:pointer;color:var(--mut);font-size:13px}
+  .it{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:8px 0;font-size:13px;border-bottom:1px solid #1d202a}
+  .it:last-child{border-bottom:0}
+  .it .d{color:var(--mut);grid-column:1/-1;font-size:12px;word-break:break-word}
+  .st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--mut)}
+  .st.listo,.st.completo{color:var(--ok);border-color:rgba(22,216,102,.5)}
+  .st.error{color:var(--err);border-color:rgba(255,107,122,.5)}
+  .st.descargando,.st.instalando,.st.verificando,.st.reintentando{color:var(--warn);border-color:rgba(255,180,84,.5)}
+  .empty{color:var(--mut);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius)}
+  .live{font-size:12px;color:var(--mut);margin:0 0 22px;min-height:18px;display:flex;align-items:center;gap:7px}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(22,216,102,.6);animation:pulse 2s infinite}
+  .live.off i{background:var(--warn);box-shadow:none;animation:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(22,216,102,0)}100%{box-shadow:0 0 0 0 rgba(22,216,102,0)}}
+  .toast{position:fixed;right:22px;bottom:22px;background:#2a1a1d;border:1px solid var(--err);color:#ffb3bb;padding:12px 16px;border-radius:12px;max-width:380px;display:none;z-index:9}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand"><img src="/static/logo.png" alt="Koncept"><small>Launcher</small><span id="brand" class="sr">Koncept</span></div>
+  <nav id="nav">
+    <button data-v="workflows" class="on">Workflows</button>
+    <button data-v="models">Modelos</button>
+    <button data-v="nodes">Nodos</button>
+    <button data-v="downloads">Descargas <span class="count" id="activeCount">0</span></button>
+  </nav>
+  <div class="side-foot">
+    <div id="keyBox" style="display:none">
+      <label class="l" style="margin-top:0">Clave de miembro</label>
+      <input id="memberKey" type="password" placeholder="Pega tu clave">
+    </div>
+    <div class="disk" id="disk"></div>
+    <a class="btn" id="openComfy" target="_blank" rel="noopener">Abrir ComfyUI ↗</a>
+    <button class="btn ghost" onclick="restartComfy()">Reiniciar ComfyUI</button>
+  </div>
+</aside>
+
+<main>
+  <!-- WORKFLOWS -->
+  <section class="view on" id="v-workflows">
+    <h1>Elige tu workflow</h1>
+    <p class="sub" style="margin-bottom:10px">Cada instalador descarga los modelos y los custom nodes que necesita, y deja ComfyUI listo.</p>
+    <div class="live" id="catInfo"></div>
+    <div class="grid wf" id="packages"></div>
+  </section>
+
+  <!-- MODELOS -->
+  <section class="view" id="v-models">
+    <h1>Modelos personalizados</h1>
+    <p class="sub">Agrega links directos de modelos y se guardan en la carpeta que elijas dentro de ComfyUI/models.</p>
+    <div class="card">
+      <div class="sess-h"><b>Cola de descargas</b><span class="meta" id="sessCount">0 en cola</span></div>
+      <div class="dl-row">
+        <textarea id="cmUrls" rows="1" placeholder="Link del modelo (HuggingFace o Civitai)"></textarea>
+        <select id="cmType"></select>
+        <button class="btn" onclick="addModels()">Descargar</button>
+      </div>
+      <div class="dest" id="cmDest"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="sess-h"><b>Modelos descargados</b><span class="meta" id="sessTotal">0 modelos</span></div>
+      <div id="sess"><div class="empty" style="padding:18px 0;border:0">Aún no has descargado modelos en esta sesión.</div></div>
+    </div>
+  </section>
+
+  <!-- NODOS -->
+  <section class="view" id="v-nodes">
+    <h1>Custom nodes</h1>
+    <p class="sub">Agrega repositorios de GitHub directo a ComfyUI/custom_nodes. Se instalan con sus dependencias y ComfyUI se reinicia al terminar.</p>
+    <div class="card">
+      <div class="sess-h"><b>Cola de instalación</b><span class="meta" id="nodeQueue">0 en cola</span></div>
+      <div class="dl-row nd-row">
+        <input id="cnUrl" placeholder="Link del repositorio de GitHub">
+        <button class="btn" onclick="addNode()">Instalar</button>
+      </div>
+      <div id="nodeJobs"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="sess-h"><b>Nodos instalados</b><span class="meta" id="nodeTotal">0 nodos</span></div>
+      <div class="tags" id="installed"></div>
+    </div>
+  </section>
+
+  <!-- DESCARGAS -->
+  <section class="view" id="v-downloads">
+    <h1>Descargas</h1>
+    <p class="sub">Aquí ves el avance de todo lo que estás instalando.</p>
+    <div id="jobs"><div class="empty">Todavía no hay instalaciones. Elige un workflow para empezar.</div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let CFG = {}, TYPE = null, VIEW = 'workflows';
+const openJobs = new Set();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cls = s => String(s).replace(/\s+/g,'-');
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',6000); }
+function comfyUrl(){
+  const h = location.hostname;
+  if (/-3000\./.test(h)) return location.protocol + '//' + h.replace('-3000.', '-8188.');
+  return location.protocol + '//' + h + ':8188';
+}
+function headers(){
+  const h = {'Content-Type':'application/json'};
+  if (CFG.requires_key) h['X-Member-Key'] = $('memberKey').value;
+  return h;
+}
+async function post(url, body){
+  const r = await fetch(url, {method:'POST', headers:headers(), body:JSON.stringify(body||{})});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) { toast(j.error || 'Error ' + r.status); return null; }
+  return j;
+}
+function show(v){
+  VIEW = v;
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'nodes') loadInstalled();
+  if (v === 'workflows') loadPackages();
+  try{ history.replaceState(null,'','#'+v); }catch(e){}
+}
+
+async function init(){
+  $('openComfy').href = comfyUrl();
+  CFG = await (await fetch('/api/config')).json();
+  $('brand').textContent = CFG.brand; document.title = CFG.brand + ' · Launcher';
+  if (CFG.requires_key) $('keyBox').style.display = 'block';
+  TYPE = CFG.types[0].id;
+  $('cmType').innerHTML = CFG.types.map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join('');
+  $('cmType').onchange = e => { TYPE = e.target.value; paintTypes(); };
+  const ta = $('cmUrls'); ta.addEventListener('input', () => { ta.style.height='46px'; ta.style.height=Math.min(ta.scrollHeight,140)+'px'; ta.style.overflow = ta.scrollHeight>140?'auto':'hidden'; });
+  paintTypes();
+  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+  await loadPackages();
+
+  const start = location.hash.replace('#','');
+  if (['workflows','models','nodes','downloads'].includes(start)) show(start);
+  refresh(); setInterval(refresh, 1500); setInterval(loadPackages, 60000);
+}
+async function loadPackages(){
+  try{
+    const [pk, info] = await Promise.all([fetch('/api/packages').then(r => r.json()), fetch('/api/catalog-info').then(r => r.json())]);
+    $('packages').innerHTML = pk.map(p => `
+      <div class="card pk">
+        <div class="pk-top"><span class="meta">${esc(p.tag)}</span>${p.badge ? `<span class="pill accent">${esc(p.badge)}</span>` : ''}</div>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.description)}</p>
+        <div class="pk-foot">
+          <span class="meta">${p.models} ${p.models===1?'modelo':'modelos'} · ${p.nodes} ${p.nodes===1?'nodo':'nodos'}${p.total_gb ? ` · ${p.total_gb} GB` : ''}</span>
+          <button class="btn" onclick="installPkg('${esc(p.id)}')">Instalar</button>
+        </div>
+      </div>`).join('') || '<div class="empty">No hay workflows en el catálogo todavía.</div>';
+    const el = $('catInfo');
+    if (info.remote && info.source === 'remoto'){ el.className='live'; el.innerHTML = '<i></i>Catálogo en vivo' + (info.updated ? ' · actualizado ' + esc(info.updated) : ''); }
+    else if (info.remote){ el.className='live off'; el.innerHTML = '<i></i>No pude actualizar el catálogo; mostrando la última copia guardada.'; }
+    else { el.className='live'; el.innerHTML=''; }
+  }catch(e){}
+}
+function paintTypes(){
+  const t = CFG.types.find(t => t.id === TYPE);
+  $('cmDest').innerHTML = `Se guardará en <code>ComfyUI/models/${esc(t.folder)}</code>`;
+}
+
+async function installPkg(id){ if (await post('/api/install', {id})) { show('downloads'); refresh(); } }
+async function addModels(){
+  const urls = $('cmUrls').value.split(/\s+/).map(s => s.trim()).filter(Boolean);
+  if (!urls.length) return toast('Pega al menos un link.');
+  const j = await post('/api/custom-model', {urls, type:TYPE, filename:''});
+  if (j){ $('cmUrls').value=''; $('cmUrls').style.height='46px'; refresh(); }
+}
+async function addNode(){
+  const url = $('cnUrl').value.trim(); if (!url) return toast('Pega el link del repositorio.');
+  const j = await post('/api/custom-node', {url});
+  if (j){ $('cnUrl').value=''; refresh(); }
+}
+async function restartComfy(){
+  if (await post('/api/restart-comfy')) toast('ComfyUI se está reiniciando. En unos segundos vuelve a abrirlo.');
+}
+async function loadInstalled(){
+  const n = await (await fetch('/api/installed-nodes')).json();
+  $('nodeTotal').textContent = n.length + (n.length === 1 ? ' nodo' : ' nodos');
+  $('installed').innerHTML = n.map(x => `<span class="tag">${esc(x)}</span>`).join('') || '<span class="meta">Los nodos instalados aparecerán aquí.</span>';
+}
+
+function jobView(j){
+  const total = j.items.length || 1;
+  const done = j.items.filter(i => i.status === 'listo').length;
+  const pct = j.status === 'completo' ? 100 : Math.round(j.items.reduce((a,i) => a + (i.status==='listo' ? 100 : (i.progress||0)), 0) / total);
+  const errs = j.items.filter(i => i.status === 'error').length;
+  const finished = j.status === 'completo' || j.status === 'con errores';
+  let msg;
+  if (j.status === 'completo') msg = j.restarted ? 'Listo. ComfyUI se reinició automáticamente.' : (j.needs_restart ? 'Listo. Reinicia ComfyUI para cargar los nodos nuevos.' : 'Listo para usarse en ComfyUI.');
+  else if (j.status === 'con errores') msg = `Terminó con ${errs} error(es). Lo que sí se descargó se conserva; revisa el detalle.`;
+  else if (j.status === 'en cola') msg = 'En cola...';
+  else { const cur = j.items.find(i => ['descargando','instalando','verificando','reintentando'].includes(i.status)); msg = cur ? `${cur.label} · ${cur.detail || cur.status}` : 'Trabajando...'; }
+  const open = openJobs.has(j.id) ? 'open' : '';
+  return `
+  <div class="job ${cls(j.status)}">
+    <div class="job-h">
+      <div><div class="job-t ${cls(j.status)}"><b></b>${esc(j.status)}</div><h3>${esc(j.title)}</h3></div>
+      <div class="pct">${pct}%</div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="job-s"><span>${esc(msg)}</span><span>Archivo ${Math.min(done + (finished?0:1), total)} de ${total}</span></div>
+    ${j.error ? `<div class="job-s" style="color:var(--err);margin-top:6px">${esc(j.error)}</div>` : ''}
+    <details data-id="${j.id}" ${open}><summary>Ver detalle</summary>
+      ${j.items.map(i => `<div class="it"><span>${esc(i.label)}</span><span class="st ${cls(i.status)}">${esc(i.status)}</span>${i.detail ? `<div class="d">${esc(i.detail)}</div>` : ''}</div>`).join('')}
+    </details>
+    ${j.status==='completo' ? `<div class="job-act"><a class="btn" href="${comfyUrl()}" target="_blank" rel="noopener">Ir a ComfyUI →</a></div>` : ''}
+  </div>`;
+}
+
+let _nodeActive = 0;
+function paintNodes(jobs){
+  const its = [];
+  jobs.filter(j => j.custom).forEach(j => j.items.filter(i => /^Nodo:/.test(i.label)).forEach(i => its.push({j, i})));
+  const act = its.filter(x => ['en espera','instalando','descargando','verificando','reintentando'].includes(x.i.status));
+  $('nodeQueue').textContent = act.length + ' en cola';
+  $('nodeJobs').innerHTML = its.slice(0, 5).map(({j, i}) => {
+    const pct = i.status === 'listo' ? 100 : (i.progress || 0);
+    return `<div class="sess-it"><div class="r1"><span class="nm">${esc(i.label.replace(/^Nodo:\s*/, ''))}</span><span class="st ${cls(i.status)}">${esc(i.status)}</span></div>
+      <div class="r3"><span>${esc(i.status === 'listo' ? 'Instalado.' : (i.detail || i.status))}</span></div></div>`;
+  }).join('');
+  if (_nodeActive > 0 && act.length === 0) loadInstalled();
+  _nodeActive = act.length;
+}
+function paintSession(jobs){
+  const its = [];
+  jobs.filter(j => j.custom).forEach(j => j.items.filter(i => !/^Nodo:/.test(i.label)).forEach(i => its.push({j, i})));
+  const q = its.filter(x => ['en espera','descargando','verificando','reintentando'].includes(x.i.status)).length;
+  $('sessCount').textContent = q + ' en cola';
+  $('sessTotal').textContent = its.length + (its.length === 1 ? ' modelo' : ' modelos');
+  if (!its.length) return;
+  $('sess').innerHTML = its.map(({j, i}) => {
+    const pct = i.status === 'listo' ? 100 : (i.progress || 0);
+    const where = i.dest ? `${i.dest}/${i.label}${i.host ? ' · ' + i.host : ''}` : j.title;
+    return `<div class="sess-it"><div class="r1"><span class="nm">${esc(i.label)}</span><span class="st ${cls(i.status)}">${esc(i.status)}</span></div>
+      <div class="sub2">${esc(where)}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="r3"><span>${esc(i.status === 'listo' ? 'Descarga completa.' : (i.detail || i.status))}</span><span>${pct}%</span></div></div>`;
+  }).join('');
+}
+async function refresh(){
+  try{
+    const jobs = await (await fetch('/api/jobs')).json();
+    const active = jobs.filter(j => j.status === 'en curso' || j.status === 'en cola').length;
+    const c = $('activeCount'); c.textContent = active; c.classList.toggle('show', active > 0);
+    const oc = $('openComfy'); oc.classList.toggle('disabled', active > 0); oc.setAttribute('aria-disabled', active > 0);
+    oc.title = active > 0 ? 'Espera a que terminen las descargas' : '';
+    paintSession(jobs); paintNodes(jobs);
+    if (VIEW === 'downloads' || !$('jobs').dataset.init){
+      $('jobs').dataset.init = 1;
+      if (jobs.length){
+        $('jobs').innerHTML = jobs.map(jobView).join('');
+        $('jobs').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => d.open ? openJobs.add(d.dataset.id) : openJobs.delete(d.dataset.id)));
+      }
+    }
+    const d = await (await fetch('/api/disk')).json();
+    const used = Math.round((d.total_gb - d.free_gb) * 100 / d.total_gb);
+    $('disk').innerHTML = `Espacio libre: ${d.free_gb} GB de ${d.total_gb} GB<div class="bar"><i style="width:${used}%"></i></div>`;
+  }catch(e){}
+}
+init();
+</script>
+</body>
+</html>

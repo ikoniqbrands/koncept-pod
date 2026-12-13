@@ -1,0 +1,191 @@
+{
+  "_ayuda": "Este es tu catálogo. Súbelo a GitHub y pon su link 'raw' en la variable CATALOG_URL del template. Cada paquete = un botón. 'folder' es la carpeta dentro de ComfyUI/models. 'size_hint' (bytes aprox.) solo se muestra en la página; no pongas 'size' a menos que sea el tamaño exacto.",
+  "packages": [
+    {
+      "id": "imagen-krea2",
+      "name": "Imagen · Krea 2",
+      "description": "Genera imágenes con Krea 2 Turbo, LoRAs, tamaño por proporción y Face Detailer opcional.",
+      "tag": "Imagen",
+      "nodes": [
+        "https://github.com/rgthree/rgthree-comfy",
+        "https://github.com/kijai/ComfyUI-KJNodes",
+        "https://github.com/ltdrdata/ComfyUI-Impact-Pack",
+        "https://github.com/ltdrdata/ComfyUI-Impact-Subpack"
+      ],
+      "models": [
+        {
+          "name": "Krea 2 Turbo (FP8)",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+          "folder": "diffusion_models",
+          "filename": "krea2_turbo_fp8_scaled.safetensors",
+          "size_hint": 13100000000
+        },
+        {
+          "name": "Qwen3-VL 4B (texto)",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "folder": "text_encoders",
+          "filename": "qwen3vl_4b_fp8_scaled.safetensors",
+          "size_hint": 5240000000
+        },
+        {
+          "name": "VAE Qwen Image",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+          "folder": "vae",
+          "filename": "Qwen_Image-VAE.safetensors",
+          "size_hint": 254000000
+        },
+        {
+          "name": "Detector de cara (YOLOv8m)",
+          "url": "https://huggingface.co/Bingsu/adetailer/resolve/main/face_yolov8m.pt",
+          "folder": "ultralytics/bbox",
+          "filename": "face_yolov8m.pt",
+          "size_hint": 52000000
+        },
+        {
+          "name": "SAM ViT-B",
+          "url": "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth",
+          "folder": "sams",
+          "filename": "sam_vit_b_01ec64.pth",
+          "size_hint": 375000000
+        },
+        {
+          "name": "LoRA AltGirl V2",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/Krea-2%20AltGirl%20V2-000030.safetensors",
+          "folder": "loras",
+          "filename": "Krea-2_AltGirl_V2-000030.safetensors",
+          "size_hint": 58800000
+        },
+        {
+          "name": "LoRA Breast Size V2",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/breast_size_v2_krea2_loraholic.safetensors",
+          "folder": "loras",
+          "filename": "breast_size_v2_krea2_loraholic.safetensors",
+          "size_hint": 35800000
+        },
+        {
+          "name": "LoRA Realistic Snapshot V2",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/RealisticSnapshotKrea2V2.safetensors",
+          "folder": "loras",
+          "filename": "RealisticSnapshotKrea2V2.safetensors",
+          "size_hint": 1560000000
+        }
+      ],
+      "workflows": [
+        {
+          "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Krea2-Image-v1.0.json",
+          "filename": "Koncept-Workflow-Krea2-Image-v1.0.json"
+        }
+      ],
+      "badge": "LISTO"
+    },
+    {
+      "id": "imagen-krea2-nsfw",
+      "name": "Imagen · Krea 2 +18",
+      "description": "Versión +18 con Krea 2 Turbo. Solo para mayores de edad y personajes ficticios.",
+      "tag": "Imagen +18",
+      "nodes": [
+        "https://github.com/rgthree/rgthree-comfy",
+        "https://github.com/kijai/ComfyUI-KJNodes",
+        "https://github.com/ltdrdata/ComfyUI-Impact-Pack",
+        "https://github.com/ltdrdata/ComfyUI-Impact-Subpack"
+      ],
+      "models": [
+        {
+          "name": "Krea 2 Turbo (FP8)",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+          "folder": "diffusion_models",
+          "filename": "krea2_turbo_fp8_scaled.safetensors",
+          "size_hint": 13100000000
+        },
+        {
+          "name": "Qwen3-VL 4B (texto)",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "folder": "text_encoders",
+          "filename": "qwen3vl_4b_fp8_scaled.safetensors",
+          "size_hint": 5240000000
+        },
+        {
+          "name": "VAE Qwen Image",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+          "folder": "vae",
+          "filename": "Qwen_Image-VAE.safetensors",
+          "size_hint": 254000000
+        },
+        {
+          "name": "Detector de cara (YOLOv8m)",
+          "url": "https://huggingface.co/Bingsu/adetailer/resolve/main/face_yolov8m.pt",
+          "folder": "ultralytics/bbox",
+          "filename": "face_yolov8m.pt",
+          "size_hint": 52000000
+        },
+        {
+          "name": "SAM ViT-B",
+          "url": "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth",
+          "folder": "sams",
+          "filename": "sam_vit_b_01ec64.pth",
+          "size_hint": 375000000
+        },
+        {
+          "name": "LoRA Snofs",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/snofs_krea_v1_6.safetensors",
+          "folder": "loras",
+          "filename": "snofs_krea_v1_6.safetensors",
+          "size_hint": 1560000000
+        },
+        {
+          "name": "LoRA Breast Size V2",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/breast_size_v2_krea2_loraholic.safetensors",
+          "folder": "loras",
+          "filename": "breast_size_v2_krea2_loraholic.safetensors",
+          "size_hint": 35800000
+        },
+        {
+          "name": "LoRA PornMaster Slider V2",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/PornMaster_Krea2_Low_Resolution_Slider_V2.safetensors",
+          "folder": "loras",
+          "filename": "PornMaster_Krea2_Low_Resolution_Slider_V2.safetensors",
+          "size_hint": 22900000
+        },
+        {
+          "name": "LoRA Snofs Photoslider",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/snofs_photoSlider14B.safetensors",
+          "folder": "loras",
+          "filename": "snofs_photoSlider14B.safetensors",
+          "size_hint": 28600000
+        },
+        {
+          "name": "LoRA Roundass V1.1",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/roundassv11_krea_bf16.safetensors",
+          "folder": "loras",
+          "filename": "roundassv11_krea_bf16.safetensors",
+          "size_hint": 117000000
+        },
+        {
+          "name": "LoRA Realistic Snapshot V2",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/RealisticSnapshotKrea2V2.safetensors",
+          "folder": "loras",
+          "filename": "RealisticSnapshotKrea2V2.safetensors",
+          "size_hint": 1560000000
+        }
+      ],
+      "workflows": [
+        {
+          "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Krea2-Image-NSFW-v1.0.json",
+          "filename": "Koncept-Workflow-Krea2-Image-NSFW-v1.0.json"
+        }
+      ],
+      "badge": "LISTO"
+    },
+    {
+      "id": "dataset-generator",
+      "name": "Dataset Generator",
+      "description": "Próximamente.",
+      "tag": "Dataset",
+      "nodes": [],
+      "models": [],
+      "workflows": [],
+      "badge": "PRÓXIMO"
+    }
+  ],
+  "updated": "2026-12-12"
+}

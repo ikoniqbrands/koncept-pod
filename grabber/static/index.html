@@ -70,6 +70,9 @@
   button.btn:hover,a.btn:hover{filter:brightness(1.08)}
   button.btn.ghost,a.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}
   button.btn:disabled{opacity:.45;cursor:not-allowed}
+  button.btn.busy{background:#7C5CFF;color:#fff;opacity:1;cursor:progress}
+  button.btn.done{background:transparent;color:var(--accent);border:1px solid rgba(22,216,102,.5)}
+  button.btn.retry{background:#F5A524;color:#1b1200}
   input,textarea,select{background:#0c0e13;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;width:100%}
   textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
   input:focus,textarea:focus{outline:2px solid rgba(22,216,102,.4);border-color:var(--accent)}
@@ -254,9 +257,10 @@ async function loadPackages(){
         <p>${esc(p.description)}</p>
         <div class="pk-foot">
           <span class="meta">${p.models} ${p.models===1?'modelo':'modelos'} · ${p.nodes} ${p.nodes===1?'nodo':'nodos'}${p.total_gb ? ` · ${p.total_gb} GB` : ''}</span>
-          <button class="btn" onclick="installPkg('${esc(p.id)}')">Instalar</button>
+          <button class="btn" data-pkg="${esc(p.id)}" onclick="installPkg('${esc(p.id)}')">Instalar</button>
         </div>
       </div>`).join('') || '<div class="empty">No hay workflows en el catálogo todavía.</div>';
+    paintPkgButtons(LASTJOBS);
     const el = $('catInfo');
     if (info.remote && info.source === 'remoto'){ el.className='live'; el.innerHTML = '<i></i>Catálogo en vivo' + (info.updated ? ' · actualizado ' + esc(info.updated) : ''); }
     else if (info.remote){ el.className='live off'; el.innerHTML = '<i></i>No pude actualizar el catálogo; mostrando la última copia guardada.'; }
@@ -268,6 +272,22 @@ function paintTypes(){
   $('cmDest').innerHTML = `Se guardará en <code>ComfyUI/models/${esc(t.folder)}</code>`;
 }
 
+let LASTJOBS = [];
+function paintPkgButtons(jobs){
+  document.querySelectorAll('button[data-pkg]').forEach(b => {
+    const j = jobs.find(x => x.pkg_id === b.dataset.pkg);   // el más reciente
+    b.className = 'btn'; b.disabled = false; b.textContent = 'Instalar';
+    if (!j) return;
+    if (j.status === 'en curso' || j.status === 'en cola'){
+      const its = j.items || [], pct = its.length ? Math.round(its.reduce((s, i) => s + (i.progress || 0), 0) / its.length) : 0;
+      b.className = 'btn busy'; b.disabled = true; b.textContent = j.status === 'en cola' ? 'En cola…' : `Instalando… ${pct}%`;
+    } else if (j.status === 'con errores'){
+      b.className = 'btn retry'; b.textContent = 'Reintentar';
+    } else if (j.status === 'completo'){
+      b.className = 'btn done'; b.textContent = 'Instalado ✓';
+    }
+  });
+}
 async function installPkg(id){ if (await post('/api/install', {id})) { show('downloads'); refresh(); } }
 async function addModels(){
   const urls = $('cmUrls').value.split(/\s+/).map(s => s.trim()).filter(Boolean);
@@ -353,6 +373,7 @@ async function refresh(){
     const c = $('activeCount'); c.textContent = active; c.classList.toggle('show', active > 0);
     const oc = $('openComfy'); oc.classList.toggle('disabled', active > 0); oc.setAttribute('aria-disabled', active > 0);
     oc.title = active > 0 ? 'Espera a que terminen las descargas' : '';
+    LASTJOBS = jobs; paintPkgButtons(jobs);
     paintSession(jobs); paintNodes(jobs);
     if (VIEW === 'downloads' || !$('jobs').dataset.init){
       $('jobs').dataset.init = 1;

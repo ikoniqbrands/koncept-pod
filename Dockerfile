@@ -1,8 +1,8 @@
 # ============================================================
 # Imagen de Pod de RunPod: ComfyUI + Launcher
-# Verifica que el tag de BASE exista en hub.docker.com/r/runpod/pytorch/tags
+# Base verificada en hub.docker.com/r/runpod/pytorch/tags (torch 2.8, CUDA 12.8)
 # ============================================================
-ARG BASE=runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04
+ARG BASE=runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04
 FROM ${BASE}
 
 ENV DEBIAN_FRONTEND=noninteractive \

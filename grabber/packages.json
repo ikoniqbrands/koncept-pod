@@ -4,7 +4,7 @@
     {
       "id": "imagen-krea2",
       "name": "Imagen · Krea 2",
-      "description": "Genera imágenes con Krea 2 Turbo, LoRAs, tamaño por proporción y Face Detailer opcional.",
+      "description": "Genera imágenes con Krea 2 Turbo, LoRAs, tamaño por proporción y Face Detailer opcional. Incluye el Bulk Generator: muchas fotos de tu personaje con locación, outfit, pose y peinado al azar.",
       "tag": "Imagen",
       "nodes": [
         "https://github.com/rgthree/rgthree-comfy",
@@ -49,6 +49,12 @@
           "size_hint": 375000000
         },
         {
+          "name": "LoRA Koncept UltraReality V1",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/Koncept_UltraReality_V1.safetensors",
+          "folder": "loras",
+          "filename": "Koncept_UltraReality_V1.safetensors"
+        },
+        {
           "name": "LoRA AltGirl V2",
           "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/Krea-2%20AltGirl%20V2-000030.safetensors",
           "folder": "loras",
@@ -74,6 +80,10 @@
         {
           "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Krea2-Image-v1.0.json",
           "filename": "Koncept-Workflow-Krea2-Image-v1.0.json"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Krea2-Bulk-Generator-v1.0.json",
+          "filename": "Koncept-Workflow-Krea2-Bulk-Generator-v1.0.json"
         }
       ],
       "badge": "LISTO"
@@ -126,6 +136,12 @@
           "size_hint": 375000000
         },
         {
+          "name": "LoRA Koncept UltraReality V1",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/Koncept_UltraReality_V1.safetensors",
+          "folder": "loras",
+          "filename": "Koncept_UltraReality_V1.safetensors"
+        },
+        {
           "name": "LoRA Snofs",
           "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/snofs_krea_v1_6.safetensors",
           "folder": "loras",
@@ -175,16 +191,6 @@
         }
       ],
       "badge": "LISTO"
-    },
-    {
-      "id": "dataset-generator",
-      "name": "Dataset Generator",
-      "description": "Próximamente.",
-      "tag": "Dataset",
-      "nodes": [],
-      "models": [],
-      "workflows": [],
-      "badge": "PRÓXIMO"
     }
   ],
   "updated": "2026-12-12"

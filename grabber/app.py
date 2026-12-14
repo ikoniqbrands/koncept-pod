@@ -513,6 +513,11 @@ def restart_comfy():
     return jsonify(ok=True)
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return send_from_directory(app.static_folder, "favicon.ico")
+
+
 @app.get("/api/jobs")
 def jobs():
     with LOCK:

@@ -417,7 +417,7 @@ def packages():
         out.append({"id": p["id"], "name": p["name"], "description": p.get("description", ""),
                     "tag": p.get("tag", ""), "models": len(p.get("models", [])),
                     "nodes": len(p.get("nodes", [])), "workflows": len(p.get("workflows", [])),
-                    "badge": p.get("badge", ""),
+                    "badge": p.get("badge", ""), "image": p.get("image", ""),
                     "total_gb": round(sum(m.get("size") or m.get("size_hint", 0) for m in p.get("models", [])) / 1e9, 1)})
     return jsonify(out)
 

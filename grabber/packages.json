@@ -4,7 +4,7 @@
     {
       "id": "imagen-krea2",
       "name": "Imagen · Krea 2",
-      "description": "Genera imágenes con Krea 2 Turbo, LoRAs, tamaño por proporción y Face Detailer opcional. Incluye el Bulk Generator: muchas fotos de tu personaje con locación, outfit, pose y peinado al azar.",
+      "description": "Genera imágenes con Krea 2 Turbo, LoRAs, tamaño por proporción y Face Detailer opcional. Incluye Prompt Batch: pega hasta 6 prompts de tu librería y genera las 6 imágenes juntas.",
       "tag": "Imagen",
       "nodes": [
         "https://github.com/rgthree/rgthree-comfy",
@@ -82,8 +82,8 @@
           "filename": "Koncept-Workflow-Krea2-Image-v1.0.json"
         },
         {
-          "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Krea2-Bulk-Generator-v1.0.json",
-          "filename": "Koncept-Workflow-Krea2-Bulk-Generator-v1.0.json"
+          "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Krea2-Prompt-Batch-v1.0.json",
+          "filename": "Koncept-Workflow-Krea2-Prompt-Batch-v1.0.json"
         }
       ],
       "badge": "LISTO",
@@ -193,6 +193,107 @@
       ],
       "badge": "LISTO",
       "image": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/images/imagen-krea2-extended.jpg"
+    },
+    {
+      "id": "identity-generator",
+      "name": "Generador de Identidad",
+      "description": "Crea caras nuevas con Krea 2 Turbo: una distinta en cada corrida, con edad, origen, rasgos, cabello, ojos y más al azar. Elige las que te gusten y empieza a construir tu personaje.",
+      "tag": "Identidad",
+      "badge": "NUEVO",
+      "image": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/images/identity-generator.jpg",
+      "nodes": [
+        "https://github.com/rgthree/rgthree-comfy",
+        "https://github.com/kijai/ComfyUI-KJNodes",
+        "https://github.com/ltdrdata/ComfyUI-Impact-Pack",
+        "https://github.com/ltdrdata/ComfyUI-Impact-Subpack"
+      ],
+      "models": [
+        {
+          "name": "Krea 2 Turbo (FP8)",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+          "folder": "diffusion_models",
+          "filename": "krea2_turbo_fp8_scaled.safetensors",
+          "size_hint": 13100000000
+        },
+        {
+          "name": "Qwen3-VL 4B (texto)",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "folder": "text_encoders",
+          "filename": "qwen3vl_4b_fp8_scaled.safetensors",
+          "size_hint": 5240000000
+        },
+        {
+          "name": "VAE Qwen Image",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+          "folder": "vae",
+          "filename": "Qwen_Image-VAE.safetensors",
+          "size_hint": 254000000
+        },
+        {
+          "name": "Detector de cara (YOLOv8m)",
+          "url": "https://huggingface.co/Bingsu/adetailer/resolve/main/face_yolov8m.pt",
+          "folder": "ultralytics/bbox",
+          "filename": "face_yolov8m.pt",
+          "size_hint": 52000000
+        },
+        {
+          "name": "SAM ViT-B",
+          "url": "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth",
+          "folder": "sams",
+          "filename": "sam_vit_b_01ec64.pth",
+          "size_hint": 375000000
+        },
+        {
+          "name": "LoRA Koncept UltraReality V1",
+          "url": "https://huggingface.co/MrIkoniq/koncept/resolve/main/Koncept_UltraReality_V1.safetensors",
+          "folder": "loras",
+          "filename": "Koncept_UltraReality_V1.safetensors"
+        }
+      ],
+      "workflows": [
+        {
+          "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Krea2-Identity-Generator-v1.0.json",
+          "filename": "Koncept-Workflow-Krea2-Identity-Generator-v1.0.json"
+        }
+      ]
+    },
+    {
+      "id": "serie-fotos",
+      "name": "Serie de fotos · Photo Dump",
+      "description": "Sube una foto de tu personaje y obtén 4 fotos nuevas del mismo momento: otra pose, otra expresión, otro ángulo. Ideal para carruseles. Usa Qwen Image 2.1 para editar.",
+      "tag": "Edición",
+      "badge": "NUEVO",
+      "image": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/images/serie-fotos.jpg",
+      "nodes": [],
+      "models": [
+        {
+          "name": "Qwen Image 2.1 Turbo (edición)",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors",
+          "folder": "diffusion_models",
+          "filename": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+          "size_hint": 6760000000
+        },
+        {
+          "name": "Qwen3-VL 8B (texto y visión)",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors",
+          "folder": "text_encoders",
+          "filename": "qwen3vl_8b_bf16.safetensors",
+          "size_hint": 16330000000
+        },
+        {
+          "name": "VAE Qwen Image 2.1",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+          "folder": "vae",
+          "filename": "qwen_image_2.1_vae_bf16.safetensors",
+          "size_hint": 644200000
+        }
+      ],
+      "workflows": [
+        {
+          "url": "https://raw.githubusercontent.com/ikoniqbrands/koncept-catalog/main/workflows/Koncept-Workflow-Qwen21-Photo-Dump-v1.0.json",
+          "filename": "Koncept-Workflow-Qwen21-Photo-Dump-v1.0.json"
+        }
+      ]
     }
   ],
   "updated": "2026-12-12"
